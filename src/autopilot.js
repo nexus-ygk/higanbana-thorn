@@ -59,6 +59,7 @@ export function walkPilot(g, dir, st = {}) {
   st.f = (st.f || 0) + 1;
   const press = (k) => { inp[k] = true; inp.pressed[k] = true; };
   inp[dir > 0 ? 'right' : 'left'] = true;
+  if (p.state === 'ledge') { inp.up = true; return inp; }
   const near = g.enemies.find((e) => !e.dead && e.isHittable() && Math.abs(e.cx - p.cx) < 40 && Math.abs(e.cy - (p.y + p.h / 2)) < 40);
   if (near && st.f % 6 === 0) { p.face = near.cx > p.cx ? 1 : -1; press('attack'); }
   if (p.onGround) {

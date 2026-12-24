@@ -312,7 +312,7 @@ export class Renderer {
   drawLighting(x, g, cx, cy, z) {
     const l = this.light, lx = l.getContext('2d');
     lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, VIEW_W, VIEW_H);
-    lx.fillStyle = 'rgba(6,2,3,0.62)'; lx.fillRect(0, 0, VIEW_W, VIEW_H);
+    lx.fillStyle = 'rgba(6,2,3,0.5)'; lx.fillRect(0, 0, VIEW_W, VIEW_H);
     lx.globalCompositeOperation = 'destination-out';
     const hole = (px, py, r) => { for (const [k, a] of [[1, 0.25], [0.72, 0.45], [0.45, 0.8]]) { lx.fillStyle = 'rgba(0,0,0,' + a + ')'; C(lx, px, py, Math.round(r * k), lx.fillStyle); } };
     const p = g.player; hole(p.cx - cx, p.y + 10 - cy, 72);

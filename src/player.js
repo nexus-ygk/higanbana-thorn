@@ -292,6 +292,7 @@ export class Player {
     const ty = Math.floor(handY / TILE);
     const top = ty * TILE;
     if (handY - top > 7) return false;
+    if (ty < 2 || ty >= room.h - 1) return false; // never grab the room's own ceiling/floor edge
     const v = tileAt(room, tx, ty);
     if (!(v === T.SOLID || v === T.BREAK || v === T.CLIMB)) return false;
     if (isSolid(tileAt(room, tx, ty - 1)) || isSolid(tileAt(room, tx, ty - 2))) return false;

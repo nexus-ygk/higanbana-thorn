@@ -188,7 +188,7 @@ export class UI {
     if (this.t > 30) text(x, 'PRESS JUMP', 240, 240, 'gd', 1, 'center');
   }
   drawMap(x, travel) {
-    const g = this.g; this.dim(x, 0.85);
+    const g = this.g; this.dim(x, 0.97);
     const cw = 34, ch = 22, ox = 240 - (11 * cw) / 2, oy = 52;
     text(x, travel ? 'FAST TRAVEL' : 'MAP', 240, 14, 'gb', 2, 'center');
     const known = (id) => g.s.visited[id];
@@ -218,7 +218,7 @@ export class UI {
     if (!travel) text(x, 'Explored ' + Object.keys(g.s.visited).length + '/' + g.rooms.size + ' rooms', 240, 246, 'gd', 1, 'center');
   }
   drawInventory(x) {
-    const g = this.g; this.dim(x, 0.85);
+    const g = this.g; this.dim(x, 0.97);
     text(x, 'INVENTORY', 240, 12, 'gb', 2, 'center');
     TABS.forEach((t, i) => text(x, t, 60 + i * 90, 32, i === this.tab ? 'gb' : 'o', 1, 'center'));
     R(x, 60 + this.tab * 90 - 20, 39, 40, 1, 'gb');
@@ -243,7 +243,7 @@ export class UI {
     text(x, 'LEFT/RIGHT tabs   DODGE back', 240, 250, 'o', 1, 'center');
   }
   drawControls(x) {
-    this.dim(x, 0.9);
+    this.dim(x, 0.97);
     text(x, 'CONTROLS', 240, 10, 'gb', 2, 'center');
     ACTIONS.forEach((a, i) => {
       const y = 30 + i * 13, sel = i === this.idx;

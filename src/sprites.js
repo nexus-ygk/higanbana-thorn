@@ -257,6 +257,17 @@ export function renderRoomTiles(room, ts, lantern) {
   const W = room.w, H = room.h, cv = makeCanvas(W * 16, H * 16), x = cv.getContext('2d');
   const at = (tx, ty) => (tx < 0 || ty < 0 || tx >= W || ty >= H ? T.SOLID : room.tiles[ty * W + tx]);
   const solidish = (v) => v === T.SOLID || v === T.CLIMB || v === T.BREAK;
+  const zone = room.zone || 0, rr = rng(9000 + (room.id ? room.id.charCodeAt(0) * 31 + room.id.charCodeAt(2) * 7 : 0));
+  // back wall: gothic arches and stained windows that scroll with the room
+  for (let i = 0; i < 4; i++) {
+    const ax = 40 + i * 160 + Math.floor(rr() * 30), ay = 70 + Math.floor(rr() * 30), aw = 44, ah = 150;
+    x.fillStyle = 'rgba(0,0,0,0.28)'; x.fillRect(ax - 6, ay, aw + 12, ah + 40);
+    poly(x, [[ax - 6, ay], [ax + aw / 2, ay - 40], [ax + aw + 6, ay]], 'rgba(0,0,0,0.28)');
+    const glass = zone === 2 ? 'rgba(60,90,94,0.35)' : zone === 3 ? 'rgba(232,116,42,0.22)' : zone === 4 ? 'rgba(232,223,200,0.16)' : 'rgba(179,25,43,0.28)';
+    x.fillStyle = glass; x.fillRect(ax + 8, ay + 4, aw - 16, ah - 30); poly(x, [[ax + 8, ay + 4], [ax + aw / 2, ay - 22], [ax + aw - 8, ay + 4]], glass);
+    x.fillStyle = 'rgba(0,0,0,0.5)'; x.fillRect(ax + aw / 2 - 1, ay - 20, 2, ah - 6); x.fillRect(ax + 8, ay + 40, aw - 16, 2); x.fillRect(ax + 8, ay + 80, aw - 16, 2);
+    ring(x, ax + aw / 2, ay + 18, 6, 'rgba(0,0,0,0.5)');
+  }
   for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) {
     const v = at(tx, ty), px = tx * 16, py = ty * 16;
     if (v === T.SOLID) {
@@ -273,6 +284,23 @@ export function renderRoomTiles(room, ts, lantern) {
     else if (v === T.CLIMB) x.drawImage(ts.climb, px, py);
     else if (v === T.SEAL) x.drawImage(ts.seal, px, py);
     else if (v === T.SHUT) x.drawImage(ts.shut, px, py);
+  }
+  // props on floors and under ceilings
+  for (let ty = 1; ty < H - 1; ty++) for (let tx = 2; tx < W - 2; tx++) {
+    const v = at(tx, ty), px = tx * 16, py = ty * 16;
+    if (v !== T.SOLID) continue;
+    if (at(tx, ty - 1) === T.EMPTY && at(tx, ty - 2) === T.EMPTY && rr() < 0.22) {
+      const k = rr(), by = py;
+      if (zone === 1 || zone === 5) { for (let j = 0; j < 3; j++) { const lx = px + 3 + j * 5; L(x, lx, by, lx + 1, by - 6 - j, 'bd'); for (let a = 0; a < 5; a++) { const an = -Math.PI + a * 0.78; R(x, lx + 1 + Math.cos(an) * 3, by - 7 - j + Math.sin(an) * 2, 1, 1, a % 2 ? 'r' : 'c'); } } }
+      else if (zone === 2) { if (k < 0.5) { for (let j = 0; j < 3; j++) L(x, px + 4 + j * 4, by, px + 3 + j * 4 + Math.sin(j) * 2, by - 8 - j * 3, 't2'); } else R(x, px, by - 1, 16, 1, 't2'); }
+      else if (zone === 3) { if (k < 0.4) { R(x, px + 4, by - 8, 8, 8, 'gd'); R(x, px + 5, by - 10, 6, 2, 'e'); R(x, px + 7, by - 12, 2, 2, 'gb'); } else { R(x, px + 2, by - 3, 12, 3, 'od'); R(x, px + 4, by - 5, 6, 2, 'o'); } }
+      else { if (k < 0.5) { C(x, px + 6, by - 3, 3, 'ob'); R(x, px + 4, by - 4, 1, 1, 'k'); R(x, px + 7, by - 4, 1, 1, 'k'); R(x, px + 9, by - 2, 5, 2, 'ob'); } else { R(x, px + 6, by - 7, 3, 7, 'ol'); R(x, px + 7, by - 9, 1, 2, 'gb'); } }
+    }
+    if (at(tx, ty + 1) === T.EMPTY && at(tx, ty + 2) === T.EMPTY && rr() < 0.12) {
+      const len = 10 + Math.floor(rr() * 50);
+      if (zone === 2) { L(x, px + 8, py + 16, px + 8, py + 16 + len, 't'); }
+      else { for (let j = 0; j < len; j += 4) R(x, px + 7, py + 16 + j, 2, 3, 'od'); if (rr() < 0.4) { R(x, px + 2, py + 16 + len, 12, 14, 'od'); for (let b = 0; b < 4; b++) R(x, px + 3 + b * 3, py + 17 + len, 1, 12, 'k'); R(x, px + 2, py + 29 + len, 12, 1, 'o'); } }
+    }
   }
   return cv;
 }

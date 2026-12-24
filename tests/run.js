@@ -71,6 +71,24 @@ test('ladder climb takes the player up', () => {
   eq(p.state, 'ladder'); assert(p.y < FLOOR_Y * TILE - p.h - 40, 'climbed');
 });
 
+test('ledge grab then mantle onto the ledge', () => {
+  const g = freshGame(); const r = flatRoom(20, 14); for (let y = 6; y < 12; y++) r.tiles[y * r.w + 8] = r.tiles[y * r.w + 9] = T.SOLID;
+  g.room = { ...r, def: { exits: {} }, built: { pits: [], doors: [] } }; g.abilities = {};
+  const p = g.player; p.x = 8 * TILE - p.w - 0.5; p.y = 6 * TILE - 6; p.vy = 1; p.onGround = false; p.set('fall');
+  let grabbed = false; for (let i = 0; i < 20 && !grabbed; i++) { p.update(g, input({ right: true })); grabbed = p.state === 'ledge'; }
+  assert(grabbed, 'grabbed ledge, state=' + p.state);
+  for (let i = 0; i < 30; i++) p.update(g, input({ up: true }));
+  eq(p.y + p.h, 6 * TILE, 'standing on top'); assert(p.x >= 8 * TILE - 1, 'moved onto the ledge');
+});
+test('Thorn Grip: cling to and climb a thorned wall', () => {
+  const g = freshGame(); const r = flatRoom(20, 20); for (let y = 2; y < 18; y++) r.tiles[y * r.w + 8] = T.CLIMB;
+  g.room = { ...r, def: { exits: {} }, built: { pits: [], doors: [] } }; g.abilities = { climb: true };
+  const p = g.player; p.x = 8 * TILE - p.w - 0.5; p.y = 10 * TILE; p.vy = 0; p.onGround = false; p.set('fall');
+  p.update(g, input({ right: true })); eq(p.state, 'wall');
+  const y0 = p.y; for (let i = 0; i < 40; i++) p.update(g, input({ up: true, right: true })); assert(p.y < y0 - 30, 'climbed');
+  g.abilities = {}; p.x = 8 * TILE - p.w - 0.5; p.y = 10 * TILE; p.set('fall'); p.update(g, input({ right: true })); assert(p.state !== 'wall', 'no grip without ability');
+});
+
 console.log('combat');
 test('3-hit combo damages, knocks back and triggers hitstop', () => {
   const g = arena(freshGame(), '7,3'); const p = g.player; p.x = 200; p.y = FLOOR_Y * TILE - 28; p.face = 1; p.onGround = true;

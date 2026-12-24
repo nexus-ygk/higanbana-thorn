@@ -82,16 +82,26 @@ def main():
                 s = ev('__ht.run(120)')
                 if s['room'] != seen[-1]:
                     seen.append(s['room'])
-                    if len(seen) == 2 and z in (0, 1, 2, 3):
-                        ev('__ht.pilot(null)'); ev('__ht.run(40,false)')
-                        shot('%02d_zone%d.png' % (2 + z, z))
-                        ev('d=>__ht.pilot("walk", d)', d)
                 if len(seen) >= 3 or (z == 5 and len(seen) >= 2):
                     break
             ev('__ht.pilot(null)')
             print('zone %d walked: %s' % (z, ' -> '.join(seen)))
             if len(seen) < 2:
                 fails.append('zone %d: scripted walk never left %s' % (z, room))
+
+        # ---- staged gameplay shots: stand near a zone's enemies and fight for a moment
+        for z in (0, 1, 2, 3):
+            ok = ev('''z => {
+              const g = __ht.game; let pick = null;
+              for (const r of g.rooms.values()) { if (r.zone !== z || r.feat.boss || r.feat.shrine) continue; const b = g.getBuilt(r.id); if (b.enemies.length >= 2) { pick = [r.id, b.enemies[0].x]; break; } }
+              if (!pick) return false;
+              __ht.warp(pick[0], Math.max(40, pick[1] - 70), 19*16-28); g.player.hp = g.player.maxHp; g.player.fervour = 60;
+              __ht.run(70, false);
+              for (let i = 0; i < 24; i++) { if (i % 8 === 0) __ht.press('attack'); else __ht.run(1, false); }
+              return pick[0]; }''', z)
+            if not ok:
+                fails.append('no enemy room for zone %d' % z)
+            shot('%02d_zone%d.png' % (2 + z, z))
 
         # ---- parry: a Hollow Acolyte telegraphs, we parry at the end of its windup
         ev('__ht.warp("6,3", 200, 19*16-28)')
@@ -116,12 +126,12 @@ def main():
             ev('__ht.pilot("boss")')
             took = False
             beaten = False
-            for k in range(200):
-                s = ev('__ht.run(150)')
+            for k in range(1000):
+                s = ev('__ht.run(30)')
                 if s['bosses'].get(bid):
                     beaten = True
                     break
-                if not took and s['boss'] and s['boss']['state'] in ('windup', 'active') and k >= 2:
+                if not took and k >= 8 and ev('(__ht.game.boss && __ht.game.boss.flash === 0 && (__ht.game.boss.state === "active" || (__ht.game.boss.state === "windup" && __ht.game.boss.t < __ht.game.boss.dur("windup") - 14))) || false'):
                     took = True
                     ev('__ht.pilot(null)')
                     shot('%02d_boss_%s.png' % (7 + i, bid))
@@ -142,7 +152,7 @@ def main():
             shot('13_ending.png')
 
         # ---- map + upgrade menus
-        ev('__ht.game.mode = "play"; __ht.warp("5,3")')
+        ev('__ht.game.mode = "play"; __ht.warp("5,3"); __ht.game.player.hp = __ht.game.player.maxHp')
         ev('__ht.press("map")')
         if ev('__ht.state().mode') != 'map':
             fails.append('map did not open')

@@ -161,7 +161,13 @@ export class Player {
         break;
       }
       case 'parry': this.vx = approach(this.vx, 0, 0.4); if (this.t >= P.PARRY_T) this.set('idle'); break;
-      case 'parryOk': this.vx = approach(this.vx, 0, 0.3); if (this.t >= 14) this.set('idle'); break;
+      case 'parryOk':
+        this.vx = approach(this.vx, 0, 0.3);
+        if (this.buffer && this.t > 3 && this.riposteTarget && this.riposteTarget.stagger > 0 && Math.abs(this.riposteTarget.cx - this.cx) < 56) {
+          this.buffer = 0; this.swing++; this.face = this.riposteTarget.cx > this.cx ? 1 : -1; this.set('riposte'); g.sfx('riposte'); break;
+        }
+        if (this.t >= 14) this.set('idle');
+        break;
       case 'riposte':
         this.vx = 0;
         if (this.t >= 30) { this.set('idle'); this.riposteTarget = null; }

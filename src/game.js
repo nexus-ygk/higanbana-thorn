@@ -259,7 +259,13 @@ export class Game {
     this.s.playTime++;
     for (const t of this.toasts) t.t--; this.toasts = this.toasts.filter((t) => t.t > 0);
     if (this.shakeT > 0) { this.shakeT--; if (!this.shakeT) this.shakeA = 0; }
-    if (this.hitstopT > 0) { this.hitstopT--; this.updateParticles(); return; }
+    if (this.hitstopT > 0) {
+      // keep button presses made during hitstop so a riposte/combo input is never eaten
+      this.pendingPress = this.pendingPress || {};
+      for (const k in inp.pressed) if (inp.pressed[k]) this.pendingPress[k] = true;
+      this.hitstopT--; this.updateParticles(); return;
+    }
+    if (this.pendingPress) { inp = { ...inp, pressed: { ...inp.pressed } }; for (const k in this.pendingPress) inp.pressed[k] = true; this.pendingPress = null; }
     const p = this.player, room = this.room;
     if (inp.pressed.pause) { this.mode = 'pause'; this.menuIdx = 0; this.sfx('menu'); return; }
     if (inp.pressed.map) { this.mode = 'map'; this.sfx('menu'); return; }

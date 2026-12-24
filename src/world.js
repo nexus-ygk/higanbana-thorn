@@ -170,7 +170,7 @@ export function buildRoom(room) {
   const free = (x) => !reserved.has(x) && x >= 3 && x <= W - 4;
   const pits = [];
   // spike pit
-  if (!isBoss && !feat.shrine && !feat.npc && R() < 0.62) {
+  if (!isBoss && !feat.shrine && !feat.npc && R() < 0.8) {
     const cands = [];
     for (let x0 = 8; x0 <= W - 16; x0++) {
       const wdt = 5 + Math.floor(R() * 4);
@@ -214,7 +214,7 @@ export function buildRoom(room) {
     if (clear) fill(x0, y, x0 + wdt - 1, y, T.PLAT);
   }
   // vertical moving platform in some tall rooms
-  if (!isBoss && !vertBand && R() < 0.3) {
+  if (!isBoss && !vertBand && R() < 0.5) {
     let x0 = -1;
     for (let k = 0; k < 20 && x0 < 0; k++) { const c = 4 + Math.floor(R() * (W - 12)); if (free(c) && free(c + 1)) x0 = c; }
     if (x0 > 0) movers.push({ x0: x0 * 16, x1: x0 * 16, y0: 6 * 16, y1: (FLOOR_Y - 2) * 16, w: 32, h: 8, period: 260 });

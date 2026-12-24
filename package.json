@@ -1,0 +1,13 @@
+{
+  "name": "higanbana-thorn",
+  "version": "1.0.0",
+  "description": "A 2D pixel-art gothic soulslike metroidvania for the browser.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run.js",
+    "smoke": "python3 tests/smoke.py --shots shots/thorn-v1",
+    "serve": "python3 -m http.server 8080"
+  },
+  "license": "MIT"
+}
